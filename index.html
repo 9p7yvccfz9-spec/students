@@ -32,23 +32,24 @@ video{width:100%;max-height:260px;background:#000;border-radius:12px}
 .cd{background:#fff;color:#000;border:1.5px dashed #888;border-radius:8px;padding:8px;text-align:center;font-size:14px}
 .cd svg{max-width:100%;height:56px}
 .tw{overflow-x:auto}
-.hide{display:none}
+.hide{display:none}.rc{background:#fff;color:#000;border:2px solid #0f6b5c;border-radius:12px;padding:16px;text-align:center;line-height:1.9}.rc h3{margin:0 0 6px;color:#0f6b5c}.rc .big{font-size:26px;font-weight:700}
 @media print{nav,.noprint,body::before{display:none!important}body{background:#fff;padding:0}.sec{display:none}.sec.cardsec{display:block}}
 </style>
 </head>
 <body>
 <h1>سجل الطلاب</h1>
 <nav class="noprint">
-<button data-t="att" class="on">الحضور</button><button data-t="stu">الطلاب</button><button data-t="fee">المصروفات</button><button data-t="cards">الكروت</button><button data-t="bak">نسخة احتياطية</button>
+<button data-t="att" class="on">الحضور</button><button data-t="stu">الطلاب</button><button data-t="cls">الصفوف</button><button data-t="fee">المصروفات</button><button data-t="rep">التقرير</button><button data-t="cards">الكروت</button><button data-t="bak">نسخة احتياطية</button>
 </nav>
 
 <section class="sec" id="att">
+<div id="bk"></div>
 <div class="box">
 <video id="vid" playsinline muted class="hide"></video>
 <div class="row"><button class="pri" id="camBtn">تشغيل الكاميرا</button><button id="camOff" class="hide">إيقاف</button></div>
 <label>أو اكتب الكود / استخدم جهاز سكانر</label>
 <input id="codeIn" inputmode="numeric" placeholder="اضغط هنا ثم امسح الباركود">
-<div id="msg"></div>
+<div id="msg"></div><div id="scard"></div>
 </div>
 <h2>حضور اليوم <span class="mut" id="cnt"></span></h2>
 <div class="box" id="todayList"></div>
@@ -61,6 +62,7 @@ video{width:100%;max-height:260px;background:#000;border-radius:12px}
 <label>الاسم</label><input id="sName">
 <div class="row"><div><label>المرحلة</label><select id="sStage"><option>ابتدائي</option><option>إعدادي</option><option>ثانوي</option><option>جامعي</option><option>أخرى</option></select></div><div><label>الصف</label><input id="sGrade" placeholder="مثال: الثاني"></div></div>
 <div class="row"><div><label>تليفون الطالب</label><input id="sPhone" inputmode="tel"></div><div><label>تليفون ولي الأمر</label><input id="sPar" inputmode="tel"></div></div>
+<label>المصروف الشهري (اختياري)</label><input id="sFee" inputmode="decimal">
 <label>ملاحظات</label><input id="sNote">
 <div class="row"><button class="pri" id="saveS">حفظ الطالب</button><button id="cancelS" class="hide">إلغاء</button></div>
 </div>
@@ -68,13 +70,24 @@ video{width:100%;max-height:260px;background:#000;border-radius:12px}
 <div class="box" id="stuList"></div>
 </section>
 
+<section class="sec hide" id="cls">
+<div class="box"><label>الشهر</label><div class="row"><input type="month" id="cMon"><button id="cAll">كل المدة</button></div></div>
+<div id="clsOut"></div>
+</section>
+
 <section class="sec hide" id="fee">
 <div class="box">
 <h2>تسجيل مصروفات</h2>
+<video id="vid2" playsinline muted class="hide"></video>
+<div class="row"><button class="pri" id="camBtn2">مسح كارت الطالب</button><button id="camOff2" class="hide">إيقاف</button></div>
+<label>أو اكتب الكود</label><input id="fCode" inputmode="numeric" placeholder="كود الطالب ثم Enter">
+<div id="fmsg"></div>
 <label>الطالب</label><select id="fStu"></select>
 <div class="row"><div><label>الشهر</label><input type="month" id="fMon"></div><div><label>المبلغ</label><input id="fAmt" inputmode="decimal"></div></div>
 <button class="pri" id="saveF">تسجيل الدفع</button>
 </div>
+<div id="receipt"></div>
+<div class="box"><label>اسم السنتر (يظهر في الإيصال)</label><input id="cName" placeholder="مثال: سنتر النور"><label>المصروف الشهري الافتراضي (لو الطالب ما له مصروف خاص)</label><input id="dFee" inputmode="decimal"></div>
 <div class="box"><label>عرض شهر</label><input type="month" id="fView"><div id="feeSum"></div><div id="feeList"></div><div id="unpaid"></div></div>
 </section>
 
@@ -83,14 +96,21 @@ video{width:100%;max-height:260px;background:#000;border-radius:12px}
 <div class="cards" id="cardGrid"></div>
 </section>
 
+<section class="sec hide" id="rep">
+<div class="box"><h2>تقرير التحصيل</h2>
+<div class="row"><div><label>من</label><input type="date" id="rFrom"></div><div><label>إلى</label><input type="date" id="rTo"></div></div>
+<div class="row"><button id="rToday">اليوم</button><button id="rMonth">هذا الشهر</button></div></div>
+<div id="repOut"></div></section>
 <section class="sec hide" id="bak">
 <div class="box">
 <h2>نسخة احتياطية</h2>
 <p class="mut">البيانات محفوظة في متصفح هذا الجهاز فقط. انسخ النسخة الاحتياطية واحفظها في ملاحظات أو أرسلها لنفسك.</p>
-<button id="copyB">نسخ البيانات</button>
+<button id="copyB">نسخ البيانات</button> <button id="fileB" class="pri">حفظ نسخة كملف</button>
 <label style="display:block;margin-top:10px">للاسترجاع: الصق النسخة هنا</label>
 <textarea id="restore" rows="4" style="width:100%;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)"></textarea>
-<button id="restB">استرجاع</button><div id="bmsg"></div>
+<button id="restB">استرجاع</button>
+<label style="display:block;margin-top:10px">أو استرجع من ملف نسخة</label><input type="file" id="fileR" accept=".json,application/json">
+<div id="bmsg"></div>
 </div>
 </section>
 
@@ -103,6 +123,7 @@ var x=10,r="";for(i=0;i<v.length;i++){s=P[v[i]];for(var j=0;j<s.length;j++){var 
 x+=10;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+x+' 60" preserveAspectRatio="xMidYMid meet"><rect width="'+x+'" height="60" fill="#fff"/>'+r+'</svg>'}
 var D={s:[],a:[],f:[],n:1001};
 try{var raw=localStorage.getItem("stdb");if(raw)D=JSON.parse(raw)}catch(e){}
+D.rn=D.rn||D.f.length+1;D.f.forEach(function(f,i){if(!f.r)f.r=i+1});
 function save(){try{localStorage.setItem("stdb",JSON.stringify(D))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -119,24 +140,26 @@ var last="",lastT=0;
 function beep(ok){try{var c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=ok?880:220;o.connect(c.destination);o.start();setTimeout(function(){o.stop();c.close()},ok?120:300)}catch(e){}}
 function mark(code){
 code=String(code).trim();if(!code)return;
-var s=stu(code),m=$("msg");
+var s=stu(code),m=$("msg");$("scard").innerHTML="";
 if(!s){m.innerHTML='<div class="err">كود غير مسجل: '+esc(code)+'</div>';beep(0);return}
 var t=today();
-for(var i=0;i<D.a.length;i++)if(D.a[i].c===code&&D.a[i].d===t){m.innerHTML='<div class="ok">'+esc(s.name)+' مسجل حضوره بالفعل اليوم</div>';beep(0);return}
+for(var i=0;i<D.a.length;i++)if(D.a[i].c===code&&D.a[i].d===t){m.innerHTML='<div class="ok">'+esc(s.name)+' مسجل حضوره بالفعل اليوم</div>';beep(0);showCard(code);return}
 D.a.push({c:code,d:t,t:nowT()});save();
-m.innerHTML='<div class="ok">تم تسجيل حضور: '+esc(s.name)+'</div>';beep(1);render()}
+m.innerHTML='<div class="ok">تم تسجيل حضور: '+esc(s.name)+'</div>';beep(1);render();showCard(code)}
 $("codeIn").addEventListener("keydown",function(e){if(e.key==="Enter"){mark(this.value);this.value=""}});
 var stream=null,timer=null,det=null;
-function stopCam(){if(timer){clearInterval(timer);timer=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("vid").classList.add("hide");$("camOff").classList.add("hide");$("camBtn").classList.remove("hide")}
-$("camOff").onclick=stopCam;
-$("camBtn").onclick=function(){
-var m=$("msg");
-if(!("BarcodeDetector" in window)){m.innerHTML='<div class="err">متصفح هذا الجهاز لا يدعم مسح الباركود بالكاميرا. افتح الصفحة من كروم على أندرويد، أو اكتب الكود في الخانة، أو استخدم جهاز سكانر.</div>';return}
+function stopCam(){if(timer){clearInterval(timer);timer=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}["vid","vid2"].forEach(function(i){$(i).classList.add("hide")});["camOff","camOff2"].forEach(function(i){$(i).classList.add("hide")});["camBtn","camBtn2"].forEach(function(i){$(i).classList.remove("hide")})}
+function startCam(x,h,mid){
+stopCam();var m=$(mid);
+if(!("BarcodeDetector" in window)){m.innerHTML='<div class="err">متصفح هذا الجهاز لا يدعم مسح الباركود بالكاميرا. استخدم كروم على أندرويد، أو اكتب الكود، أو استخدم جهاز سكانر.</div>';return}
 det=new BarcodeDetector({formats:["code_128"]});
 navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
-stream=s;var v=$("vid");v.srcObject=s;v.classList.remove("hide");v.play();$("camOff").classList.remove("hide");$("camBtn").classList.add("hide");
-timer=setInterval(function(){det.detect(v).then(function(r){if(r.length){var c=r[0].rawValue,n=Date.now();if(c!==last||n-lastT>3000){last=c;lastT=n;mark(c)}}}).catch(function(){})},300)
-}).catch(function(){m.innerHTML='<div class="err">لم يتم السماح بالكاميرا. اسمح بها من إعدادات المتصفح ثم حاول مرة أخرى.</div>'})};
+stream=s;var v=$("vid"+x);v.srcObject=s;v.classList.remove("hide");v.play();$("camOff"+x).classList.remove("hide");$("camBtn"+x).classList.add("hide");
+timer=setInterval(function(){det.detect(v).then(function(r){if(r.length){var c=r[0].rawValue,n=Date.now();if(c!==last||n-lastT>3000){last=c;lastT=n;h(c)}}}).catch(function(){})},300)
+}).catch(function(){m.innerHTML='<div class="err">لم يتم السماح بالكاميرا. اسمح بها من إعدادات المتصفح.</div>'})}
+$("camBtn").onclick=function(){startCam("",mark,"msg")};
+$("camBtn2").onclick=function(){startCam("2",pickFee,"fmsg")};
+$("camOff").onclick=stopCam;$("camOff2").onclick=stopCam;
 function dayHtml(d){var l=D.a.filter(function(x){return x.d===d}).reverse();if(!l.length)return '<p class="mut">لا يوجد حضور مسجل.</p>';
 return l.map(function(x){var s=stu(x.c);return '<div class="it"><span>'+esc(s?s.name:x.c)+'</span><span class="mut">'+x.t+' <button class="del" data-da="'+D.a.indexOf(x)+'">حذف</button></span></div>'}).join("")}
 $("dayPick").onchange=render;
@@ -144,8 +167,8 @@ document.addEventListener("click",function(e){var d=e.target.dataset;
 if(d.da!==undefined){D.a.splice(+d.da,1);save();render()}
 if(d.ds){if(D.s.length&&confirmDel(d.ds)){}}
 if(d.es)edit(d.ds2||d.es);
-if(d.df!==undefined){D.f.splice(+d.df,1);save();render()}});
-var delArm=null;
+if(d.df!==undefined){if(armDf===d.df){D.f.splice(+d.df,1);save();armDf=null;render()}else{armDf=d.df;e.target.textContent="تأكيد الحذف";setTimeout(function(){armDf=null;render()},3000)}}});
+var delArm=null,armDf=null;
 function confirmDel(c){return false}
 document.addEventListener("click",function(e){var c=e.target.dataset.rm;if(!c)return;
 if(delArm===c){D.s=D.s.filter(function(s){return s.code!==c});D.a=D.a.filter(function(a){return a.c!==c});D.f=D.f.filter(function(f){return f.c!==c});delArm=null;save();render()}
@@ -153,47 +176,94 @@ else{delArm=c;e.target.textContent="تأكيد الحذف";setTimeout(function()
 
 /* students */
 var editing=null;
-function edit(c){var s=stu(c);if(!s)return;editing=c;$("sName").value=s.name;$("sStage").value=s.stage;$("sGrade").value=s.grade;$("sPhone").value=s.phone;$("sPar").value=s.par;$("sNote").value=s.note;$("fTitle").textContent="تعديل بيانات الطالب";$("cancelS").classList.remove("hide");window.scrollTo(0,0)}
-function clearF(){editing=null;["sName","sGrade","sPhone","sPar","sNote"].forEach(function(i){$(i).value=""});$("fTitle").textContent="إضافة طالب";$("cancelS").classList.add("hide")}
+function edit(c){var s=stu(c);if(!s)return;editing=c;$("sName").value=s.name;$("sStage").value=s.stage;$("sGrade").value=s.grade;$("sPhone").value=s.phone;$("sPar").value=s.par;$("sNote").value=s.note;$("sFee").value=s.fee||"";$("fTitle").textContent="تعديل بيانات الطالب";$("cancelS").classList.remove("hide");window.scrollTo(0,0)}
+function clearF(){editing=null;["sName","sGrade","sPhone","sPar","sNote","sFee"].forEach(function(i){$(i).value=""});$("fTitle").textContent="إضافة طالب";$("cancelS").classList.add("hide")}
 $("cancelS").onclick=clearF;
 $("saveS").onclick=function(){var n=$("sName").value.trim();if(!n){$("sName").focus();return}
-var o={name:n,stage:$("sStage").value,grade:$("sGrade").value.trim(),phone:$("sPhone").value.trim(),par:$("sPar").value.trim(),note:$("sNote").value.trim()};
+var o={name:n,stage:$("sStage").value,grade:$("sGrade").value.trim(),phone:$("sPhone").value.trim(),par:$("sPar").value.trim(),note:$("sNote").value.trim(),fee:parseFloat($("sFee").value)||0};
 if(editing){Object.assign(stu(editing),o)}else{o.code=String(D.n++);D.s.push(o)}
 save();clearF();render()};
 $("srch").oninput=render;
 
 /* fees */
+function cm(){return today().slice(0,7)}
+function due(s){return s.fee||D.fee||0}
+function paidIn(c,m){var t=0;D.f.forEach(function(f){if(f.c===c&&f.m===m)t+=f.a});return t}
+function stat(s,mo){var p=paidIn(s.code,mo),d=due(s),r=d-p;return{p:p,r:r,h:'<div class="'+(d&&r<=0?"ok":"err")+'">'+esc(s.name)+' - شهر '+mo+': دفع '+p+(d?' من '+d+(r>0?' - باقي '+r:' - مسدد'):'')+'</div>'}}
+function showCard(code){var s=stu(code);if(!s)return;var st=stat(s,cm());
+$("scard").innerHTML='<div class="box">'+st.h+'<label>المبلغ</label><input id="cAmt" inputmode="decimal" value="'+(st.r>0?st.r:"")+'"><button class="pri" data-pay="'+code+'">تسجيل دفع</button><div id="cRc"></div></div>'}
+function fInfo(){var s=stu($("fStu").value);if(!s)return;var st=stat(s,$("fMon").value||cm());$("fmsg").innerHTML=st.h;$("fAmt").value=st.r>0?st.r:""}
+function pickFee(code){code=String(code).trim();var s=stu(code),m=$("fmsg");
+if(!s){m.innerHTML='<div class="err">كود غير مسجل: '+esc(code)+'</div>';beep(0);return}
+$("fStu").value=code;beep(1);fInfo();$("fAmt").focus()}
+$("fStu").onchange=fInfo;$("fMon").onchange=fInfo;
+document.addEventListener("click",function(e){var c=e.target.dataset.pay;if(!c)return;var a=parseFloat($("cAmt").value);if(!(a>0))return;
+var f={c:c,m:cm(),a:a,d:today(),r:D.rn++};D.f.push(f);save();showCard(c);showReceipt(f,"cRc");render()});
+$("fCode").addEventListener("keydown",function(e){if(e.key==="Enter"){pickFee(this.value);this.value=""}});
+function showReceipt(f,id){var s=stu(f.c)||{name:f.c,stage:""};
+var o=$(id||"receipt");o.innerHTML='<div class="rc"><h3>'+esc(D.cn||"إيصال دفع")+'</h3><div>إيصال دفع رقم '+(f.r||"")+'</div><div class="big">'+esc(s.name)+'</div><div>'+esc(s.stage)+(s.grade?" - "+esc(s.grade):"")+'</div><div>عن شهر: '+esc(f.m)+'</div><div class="big">'+f.a+' جنيه</div><div>تاريخ الدفع: '+esc(f.d)+'</div><div class="mut">صوّر الشاشة وأرسلها لولي الأمر</div></div>';
+o.scrollIntoView({behavior:"smooth",block:"center"})}
+$("dFee").value=D.fee||"";$("dFee").oninput=function(){D.fee=parseFloat(this.value)||0;save()};$("cName").value=D.cn||"";$("cName").oninput=function(){D.cn=this.value;save()};
 $("saveF").onclick=function(){var c=$("fStu").value,m=$("fMon").value,a=parseFloat($("fAmt").value);if(!c||!m||!(a>0))return;
-D.f.push({c:c,m:m,a:a,d:today()});save();$("fAmt").value="";render()};
+var f={c:c,m:m,a:a,d:today(),r:D.rn++};D.f.push(f);save();$("fAmt").value="";$("fmsg").innerHTML="";render();showReceipt(f)};
+document.addEventListener("click",function(e){var i=e.target.dataset.rc;if(i!==undefined)showReceipt(D.f[+i])});
 $("fView").onchange=render;
 
 $("printBtn").onclick=function(){$("printBtn").insertAdjacentHTML("afterend",'<p class="mut">للطباعة: من قائمة المتصفح اختر مشاركة ثم طباعة أو حفظ PDF.</p>')};
 
 /* backup */
-$("copyB").onclick=function(){var t=JSON.stringify(D);var done=function(){$("bmsg").innerHTML='<div class="ok">تم النسخ</div>'};
+$("copyB").onclick=function(){var t=JSON.stringify(D);var done=function(){D.lb=today();save();$("bmsg").innerHTML='<div class="ok">تم النسخ. الصقه في ملاحظات أو أرسله لنفسك.</div>';render()};
 try{navigator.clipboard.writeText(t).then(done,function(){$("restore").value=t;$("bmsg").innerHTML='<p class="mut">انسخ النص الظاهر في الخانة بالأعلى.</p>'})}catch(e){$("restore").value=t}};
 $("restB").onclick=function(){try{var o=JSON.parse($("restore").value);if(o&&o.s&&o.a&&o.f){D=o;save();$("bmsg").innerHTML='<div class="ok">تم الاسترجاع</div>';render()}else throw 0}catch(e){$("bmsg").innerHTML='<div class="err">النص غير صالح.</div>'}};
 
-function render(){
+function repRender(){var a=$("rFrom"),b=$("rTo");if(!a.value)a.value=today();if(!b.value)b.value=today();
+var F=D.f.filter(function(f){return f.d>=a.value&&f.d<=b.value}),tot=0,days={};
+F.forEach(function(f){tot+=f.a;(days[f.d]=days[f.d]||[]).push(f)});
+var ks=Object.keys(days).sort().reverse();
+$("repOut").innerHTML='<div class="ok">إجمالي التحصيل: '+tot+' ('+F.length+' دفعة)</div>'+(ks.length?ks.map(function(k){var t=0;days[k].forEach(function(f){t+=f.a});return '<div class="box"><b>'+k+' - '+t+'</b>'+days[k].map(function(f){var s=stu(f.c);return '<div class="it"><span>'+esc(s?s.name:f.c)+' <span class="mut">(شهر '+f.m+')</span></span><span>'+f.a+'</span></div>'}).join("")+'</div>'}).join(""):'<p class="mut">لا توجد تحصيلات في هذه الفترة.</p>')}
+$("rFrom").onchange=$("rTo").onchange=function(){repRender()};
+$("rToday").onclick=function(){$("rFrom").value=$("rTo").value=today();repRender()};
+$("rMonth").onclick=function(){$("rFrom").value=today().slice(0,7)+"-01";$("rTo").value=today();repRender()};
+function render(){repRender();
 var t=today();
+var ds=D.lb?Math.floor((new Date(t)-new Date(D.lb))/864e5):999;
+$("bk").innerHTML=D.s.length&&ds>=7?'<div class="err">'+(D.lb?"آخر نسخة احتياطية من "+ds+" يوم":"لم تأخذ نسخة احتياطية بعد")+'. <button data-go="bak">خذ نسخة الآن</button></div>':"";
 $("cnt").textContent="("+D.a.filter(function(x){return x.d===t}).length+" من "+D.s.length+")";
 $("todayList").innerHTML=dayHtml(t);
 if(!$("dayPick").value)$("dayPick").value=t;
 $("dayList").innerHTML=dayHtml($("dayPick").value);
 var q=$("srch").value.trim();
 var L=D.s.filter(function(s){return!q||s.name.indexOf(q)>-1||s.code===q});
-$("stuList").innerHTML=L.length?L.map(function(s){return '<div class="it"><div><b>'+esc(s.name)+'</b><div class="mut">'+esc(s.stage)+(s.grade?" - "+esc(s.grade):"")+" | كود "+s.code+(s.phone?" | "+esc(s.phone):"")+(s.par?" | ولي الأمر "+esc(s.par):"")+(s.note?"<br>"+esc(s.note):"")+'</div></div><div><button data-es="'+s.code+'">تعديل</button> <button class="del" data-rm="'+s.code+'">حذف</button></div></div>'}).join(""):'<p class="mut">لا يوجد طلاب. أضف أول طالب من النموذج بالأعلى.</p>';
+$("stuList").innerHTML=L.length?L.map(function(s){return '<div class="it"><div><b>'+esc(s.name)+'</b><div class="mut">'+esc(s.stage)+(s.grade?" - "+esc(s.grade):"")+" | كود "+s.code+(s.phone?" | "+esc(s.phone):"")+(s.par?" | ولي الأمر "+esc(s.par):"")+(s.fee?" | شهري "+s.fee:"")+(s.note?"<br>"+esc(s.note):"")+'</div></div><div><button data-es="'+s.code+'">تعديل</button> <button class="del" data-rm="'+s.code+'">حذف</button></div></div>'}).join(""):'<p class="mut">لا يوجد طلاب. أضف أول طالب من النموذج بالأعلى.</p>';
 var cur=$("fStu").value;
 $("fStu").innerHTML=D.s.map(function(s){return '<option value="'+s.code+'">'+esc(s.name)+'</option>'}).join("");if(cur)$("fStu").value=cur;
 if(!$("fMon").value)$("fMon").value=t.slice(0,7);
 if(!$("fView").value)$("fView").value=t.slice(0,7);
-var vm=$("fView").value,F=D.f.filter(function(f){return f.m===vm}),sum=0,paid={};
-F.forEach(function(f){sum+=f.a;paid[f.c]=1});
-$("feeSum").innerHTML='<div class="ok">إجمالي الشهر: '+sum+" ("+F.length+" دفعة)</div>";
-$("feeList").innerHTML=F.map(function(f){var s=stu(f.c);return '<div class="it"><span>'+esc(s?s.name:f.c)+'</span><span>'+f.a+' <button class="del" data-df="'+D.f.indexOf(f)+'">حذف</button></span></div>'}).join("");
-var U=D.s.filter(function(s){return!paid[s.code]});
-$("unpaid").innerHTML=D.s.length?'<h2>لم يدفعوا ('+U.length+')</h2>'+(U.map(function(s){return '<div class="it"><span>'+esc(s.name)+'</span><span class="mut">'+esc(s.par||s.phone)+'</span></div>'}).join("")||'<p class="mut">الكل دفع.</p>'):"";
+var vm=$("fView").value,F=D.f.filter(function(f){return f.m===vm}),tg=0,col=0,rm=0,du="",pl="";
+D.s.forEach(function(s){var p=paidIn(s.code,vm),d=due(s),r=Math.max(0,d-p);tg+=d;col+=p;rm+=r;
+if(!d&&!p)du+='<div class="it"><span>'+esc(s.name)+'</span><span class="mut">الاشتراك غير محدد</span></div>';
+else if(r>0)du+='<div class="it"><span>'+esc(s.name)+'</span><span class="mut">باقي '+r+(p?" (دفع "+p+")":"")+'</span></div>';
+if(p>0)pl+='<div class="it"><span>'+esc(s.name)+'</span><span class="mut">دفع '+p+(d>0&&p>=d?" (كامل)":"")+'</span></div>'});
+$("feeSum").innerHTML='<div class="ok">المطلوب: '+tg+'<br>تم تحصيله: '+col+'<br>المتبقي للتقفيل: '+rm+'</div>';
+$("feeList").innerHTML=F.map(function(f){var s=stu(f.c);return '<div class="it"><span>'+esc(s?s.name:f.c)+'</span><span>'+f.a+' <button data-rc="'+D.f.indexOf(f)+'">إيصال</button> <button class="del" data-df="'+D.f.indexOf(f)+'">حذف</button></span></div>'}).join("");
+$("unpaid").innerHTML='<h2>باقي عليهم</h2>'+(du||'<p class="mut">لا أحد.</p>')+'<h2>دفعوا</h2>'+(pl||'<p class="mut">لا أحد.</p>');
+var gm=$("cMon").value,G={},gh="";
+D.s.forEach(function(s){var k=(s.stage||"")+(s.grade?" - "+s.grade:"");(G[k]=G[k]||[]).push(s)});
+Object.keys(G).sort().forEach(function(k){var pc=0,rows=G[k].slice().sort(function(a,b){return a.name<b.name?-1:1}).map(function(s){
+var ds=D.a.filter(function(a){return a.c===s.code&&(!gm||a.d.slice(0,7)===gm)}).map(function(a){return a.d}).sort();
+if(D.a.some(function(a){return a.c===s.code&&a.d===t}))pc++;
+return '<div class="it"><div><b>'+esc(s.name)+'</b> <span class="mut">'+ds.length+' حصة</span><div class="mut">'+(ds.map(function(d){return d.slice(8)+"/"+d.slice(5,7)}).join(" - ")||"لم يحضر")+'</div></div></div>'}).join("");
+gh+='<details class="box"><summary><b>'+esc(k)+'</b> ('+G[k].length+' طالب) - حضر اليوم '+pc+'</summary>'+rows+'</details>'});
+$("clsOut").innerHTML=gh||'<p class="mut">أضف طلاباً ليظهروا هنا.</p>';
 $("cardGrid").innerHTML=D.s.length?D.s.map(function(s){return '<div class="cd"><b>'+esc(s.name)+'</b><br>'+bar(s.code)+'<br>'+s.code+' - '+esc(s.stage)+'</div>'}).join(""):'<p class="mut">أضف طلاباً أولاً لتظهر كروتهم.</p>'}
+$("fileB").onclick=function(){var t=JSON.stringify(D),n="backup-"+today()+".json",f=new File([t],n,{type:"application/json"});
+var ok=function(){D.lb=today();save();$("bmsg").innerHTML='<div class="ok">احفظ الملف في تطبيق الملفات أو أرسله لنفسك على واتساب.</div>';render()};
+if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(ok).catch(function(){})}
+else{var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;a.click();ok()}};
+$("fileR").onchange=function(){var r=new FileReader(),x=this.files[0];if(!x)return;r.onload=function(){$("restore").value=r.result;$("restB").click()};r.readAsText(x)};
+document.addEventListener("click",function(e){if(e.target.dataset.go)show(e.target.dataset.go)});
+$("cMon").value=today().slice(0,7);$("cMon").onchange=render;$("cAll").onclick=function(){$("cMon").value="";render()};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 render();
 })();
 </script>
