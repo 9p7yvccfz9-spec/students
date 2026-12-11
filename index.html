@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f6b5c"><link rel="apple-touch-icon" href="icon-192.png"><title>سجل الطلاب</title>
+<meta name="claude:search" content="تطبيق صغير لإدارة الطلاب: بيانات الطلاب والمراحل الدراسية، وتسجيل الحضور بمسح الباركود بالكاميرا أو بجهاز سكانر، وتسجيل المصروفات الشهرية، وطباعة كروت باركود. شبيه بدفتر حضور مدرسي رقمي.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6f2;--card:#fff;--ink:#1d2b2a;--mut:#667;--acc:#0f6b5c;--acc2:#e8b931;--line:#dde2dc;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a19;--card:#1e2726;--ink:#e8efec;--mut:#9aa8a4;--acc:#3fbfa8;--line:#31403d;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#141a19;--card:#1e2726;--ink:#e8efec;--mut:#9aa8a4;--acc:#3fbfa8;--line:#31403d;--bad:#ff8a80}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif;padding:0 12px 80px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1{font-size:22px;margin:14px 0 8px}h2{font-size:17px;margin:14px 0 6px}
+nav{display:flex;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;overflow-x:auto}
+nav button{flex:1;white-space:nowrap}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.on,button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.del{color:var(--bad);padding:2px 8px}
+input,select{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px;margin:3px 0 8px}
+label{font-size:14px;color:var(--mut)}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border:0}.mut{color:var(--mut);font-size:14px}
+.ok{background:var(--acc2);color:#1d2b2a;padding:10px;border-radius:10px;font-weight:700;margin:8px 0}
+.err{background:var(--bad);color:#fff;padding:10px;border-radius:10px;margin:8px 0}
+video{width:100%;max-height:260px;background:#000;border-radius:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.cd{background:#fff;color:#000;border:1.5px dashed #888;border-radius:8px;padding:8px;text-align:center;font-size:14px}
+.cd svg{max-width:100%;height:56px}
+.tw{overflow-x:auto}
+.hide{display:none}
+@media print{nav,.noprint,body::before{display:none!important}body{background:#fff;padding:0}.sec{display:none}.sec.cardsec{display:block}}
+</style>
+</head>
+<body>
+<h1>سجل الطلاب</h1>
+<nav class="noprint">
+<button data-t="att" class="on">الحضور</button><button data-t="stu">الطلاب</button><button data-t="fee">المصروفات</button><button data-t="cards">الكروت</button><button data-t="bak">نسخة احتياطية</button>
+</nav>
+
+<section class="sec" id="att">
+<div class="box">
+<video id="vid" playsinline muted class="hide"></video>
+<div class="row"><button class="pri" id="camBtn">تشغيل الكاميرا</button><button id="camOff" class="hide">إيقاف</button></div>
+<label>أو اكتب الكود / استخدم جهاز سكانر</label>
+<input id="codeIn" inputmode="numeric" placeholder="اضغط هنا ثم امسح الباركود">
+<div id="msg"></div>
+</div>
+<h2>حضور اليوم <span class="mut" id="cnt"></span></h2>
+<div class="box" id="todayList"></div>
+<div class="box"><label>عرض حضور يوم آخر</label><input type="date" id="dayPick"><div id="dayList"></div></div>
+</section>
+
+<section class="sec hide" id="stu">
+<div class="box">
+<h2 id="fTitle">إضافة طالب</h2>
+<label>الاسم</label><input id="sName">
+<div class="row"><div><label>المرحلة</label><select id="sStage"><option>ابتدائي</option><option>إعدادي</option><option>ثانوي</option><option>جامعي</option><option>أخرى</option></select></div><div><label>الصف</label><input id="sGrade" placeholder="مثال: الثاني"></div></div>
+<div class="row"><div><label>تليفون الطالب</label><input id="sPhone" inputmode="tel"></div><div><label>تليفون ولي الأمر</label><input id="sPar" inputmode="tel"></div></div>
+<label>ملاحظات</label><input id="sNote">
+<div class="row"><button class="pri" id="saveS">حفظ الطالب</button><button id="cancelS" class="hide">إلغاء</button></div>
+</div>
+<input id="srch" placeholder="بحث بالاسم أو الكود">
+<div class="box" id="stuList"></div>
+</section>
+
+<section class="sec hide" id="fee">
+<div class="box">
+<h2>تسجيل مصروفات</h2>
+<label>الطالب</label><select id="fStu"></select>
+<div class="row"><div><label>الشهر</label><input type="month" id="fMon"></div><div><label>المبلغ</label><input id="fAmt" inputmode="decimal"></div></div>
+<button class="pri" id="saveF">تسجيل الدفع</button>
+</div>
+<div class="box"><label>عرض شهر</label><input type="month" id="fView"><div id="feeSum"></div><div id="feeList"></div><div id="unpaid"></div></div>
+</section>
+
+<section class="sec cardsec hide" id="cards">
+<div class="box noprint"><p class="mut">كروت الباركود جاهزة للطباعة. من قائمة المتصفح اختر مشاركة أو طباعة ثم حفظ PDF.</p><button class="pri" id="printBtn">طباعة</button></div>
+<div class="cards" id="cardGrid"></div>
+</section>
+
+<section class="sec hide" id="bak">
+<div class="box">
+<h2>نسخة احتياطية</h2>
+<p class="mut">البيانات محفوظة في متصفح هذا الجهاز فقط. انسخ النسخة الاحتياطية واحفظها في ملاحظات أو أرسلها لنفسك.</p>
+<button id="copyB">نسخ البيانات</button>
+<label style="display:block;margin-top:10px">للاسترجاع: الصق النسخة هنا</label>
+<textarea id="restore" rows="4" style="width:100%;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)"></textarea>
+<button id="restB">استرجاع</button><div id="bmsg"></div>
+</div>
+</section>
+
+<script>
+(function(){
+var P="212222,222122,222221,121223,121322,131222,122213,122312,132212,221213,221312,231212,112232,122132,122231,113222,123122,123221,223211,221132,221231,213212,223112,312131,311222,321122,321221,312212,322112,322211,212123,212321,232121,111323,131123,131321,112313,132113,132311,211313,231113,231311,112133,112331,132131,113123,113321,133121,313121,211331,231131,213113,213311,213131,311123,311321,331121,312113,312311,332111,314111,221411,431111,111224,111422,121124,121421,141122,141221,112214,112412,122114,122411,142112,142211,241211,221114,413111,241112,134111,111242,121142,121241,114212,124112,124211,411212,421112,421211,212141,214121,412121,111143,111341,131141,114113,114311,411113,411311,113141,114131,311141,411131,211412,211214,211232,2331112".split(",");
+function bar(txt){var v=[104],i,s;for(i=0;i<txt.length;i++)v.push(txt.charCodeAt(i)-32);
+var c=104;for(i=1;i<v.length;i++)c+=v[i]*i;v.push(c%103,106);
+var x=10,r="";for(i=0;i<v.length;i++){s=P[v[i]];for(var j=0;j<s.length;j++){var w=+s[j]*2;if(j%2==0)r+='<rect x="'+x+'" y="0" width="'+w+'" height="60" fill="#000"/>';x+=w}}
+x+=10;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+x+' 60" preserveAspectRatio="xMidYMid meet"><rect width="'+x+'" height="60" fill="#fff"/>'+r+'</svg>'}
+var D={s:[],a:[],f:[],n:1001};
+try{var raw=localStorage.getItem("stdb");if(raw)D=JSON.parse(raw)}catch(e){}
+function save(){try{localStorage.setItem("stdb",JSON.stringify(D))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pad(n){return n<10?"0"+n:""+n}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function nowT(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())}
+function stu(code){for(var i=0;i<D.s.length;i++)if(D.s[i].code===code)return D.s[i]}
+var tabs=document.querySelectorAll("nav button");
+function show(t){document.querySelectorAll(".sec").forEach(function(e){e.classList.toggle("hide",e.id!==t)});tabs.forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});if(t!=="att")stopCam();render()}
+tabs.forEach(function(b){b.onclick=function(){show(b.dataset.t)}});
+
+/* attendance */
+var last="",lastT=0;
+function beep(ok){try{var c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=ok?880:220;o.connect(c.destination);o.start();setTimeout(function(){o.stop();c.close()},ok?120:300)}catch(e){}}
+function mark(code){
+code=String(code).trim();if(!code)return;
+var s=stu(code),m=$("msg");
+if(!s){m.innerHTML='<div class="err">كود غير مسجل: '+esc(code)+'</div>';beep(0);return}
+var t=today();
+for(var i=0;i<D.a.length;i++)if(D.a[i].c===code&&D.a[i].d===t){m.innerHTML='<div class="ok">'+esc(s.name)+' مسجل حضوره بالفعل اليوم</div>';beep(0);return}
+D.a.push({c:code,d:t,t:nowT()});save();
+m.innerHTML='<div class="ok">تم تسجيل حضور: '+esc(s.name)+'</div>';beep(1);render()}
+$("codeIn").addEventListener("keydown",function(e){if(e.key==="Enter"){mark(this.value);this.value=""}});
+var stream=null,timer=null,det=null;
+function stopCam(){if(timer){clearInterval(timer);timer=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("vid").classList.add("hide");$("camOff").classList.add("hide");$("camBtn").classList.remove("hide")}
+$("camOff").onclick=stopCam;
+$("camBtn").onclick=function(){
+var m=$("msg");
+if(!("BarcodeDetector" in window)){m.innerHTML='<div class="err">متصفح هذا الجهاز لا يدعم مسح الباركود بالكاميرا. افتح الصفحة من كروم على أندرويد، أو اكتب الكود في الخانة، أو استخدم جهاز سكانر.</div>';return}
+det=new BarcodeDetector({formats:["code_128"]});
+navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
+stream=s;var v=$("vid");v.srcObject=s;v.classList.remove("hide");v.play();$("camOff").classList.remove("hide");$("camBtn").classList.add("hide");
+timer=setInterval(function(){det.detect(v).then(function(r){if(r.length){var c=r[0].rawValue,n=Date.now();if(c!==last||n-lastT>3000){last=c;lastT=n;mark(c)}}}).catch(function(){})},300)
+}).catch(function(){m.innerHTML='<div class="err">لم يتم السماح بالكاميرا. اسمح بها من إعدادات المتصفح ثم حاول مرة أخرى.</div>'})};
+function dayHtml(d){var l=D.a.filter(function(x){return x.d===d}).reverse();if(!l.length)return '<p class="mut">لا يوجد حضور مسجل.</p>';
+return l.map(function(x){var s=stu(x.c);return '<div class="it"><span>'+esc(s?s.name:x.c)+'</span><span class="mut">'+x.t+' <button class="del" data-da="'+D.a.indexOf(x)+'">حذف</button></span></div>'}).join("")}
+$("dayPick").onchange=render;
+document.addEventListener("click",function(e){var d=e.target.dataset;
+if(d.da!==undefined){D.a.splice(+d.da,1);save();render()}
+if(d.ds){if(D.s.length&&confirmDel(d.ds)){}}
+if(d.es)edit(d.ds2||d.es);
+if(d.df!==undefined){D.f.splice(+d.df,1);save();render()}});
+var delArm=null;
+function confirmDel(c){return false}
+document.addEventListener("click",function(e){var c=e.target.dataset.rm;if(!c)return;
+if(delArm===c){D.s=D.s.filter(function(s){return s.code!==c});D.a=D.a.filter(function(a){return a.c!==c});D.f=D.f.filter(function(f){return f.c!==c});delArm=null;save();render()}
+else{delArm=c;e.target.textContent="تأكيد الحذف";setTimeout(function(){delArm=null;render()},3000)}});
+
+/* students */
+var editing=null;
+function edit(c){var s=stu(c);if(!s)return;editing=c;$("sName").value=s.name;$("sStage").value=s.stage;$("sGrade").value=s.grade;$("sPhone").value=s.phone;$("sPar").value=s.par;$("sNote").value=s.note;$("fTitle").textContent="تعديل بيانات الطالب";$("cancelS").classList.remove("hide");window.scrollTo(0,0)}
+function clearF(){editing=null;["sName","sGrade","sPhone","sPar","sNote"].forEach(function(i){$(i).value=""});$("fTitle").textContent="إضافة طالب";$("cancelS").classList.add("hide")}
+$("cancelS").onclick=clearF;
+$("saveS").onclick=function(){var n=$("sName").value.trim();if(!n){$("sName").focus();return}
+var o={name:n,stage:$("sStage").value,grade:$("sGrade").value.trim(),phone:$("sPhone").value.trim(),par:$("sPar").value.trim(),note:$("sNote").value.trim()};
+if(editing){Object.assign(stu(editing),o)}else{o.code=String(D.n++);D.s.push(o)}
+save();clearF();render()};
+$("srch").oninput=render;
+
+/* fees */
+$("saveF").onclick=function(){var c=$("fStu").value,m=$("fMon").value,a=parseFloat($("fAmt").value);if(!c||!m||!(a>0))return;
+D.f.push({c:c,m:m,a:a,d:today()});save();$("fAmt").value="";render()};
+$("fView").onchange=render;
+
+$("printBtn").onclick=function(){$("printBtn").insertAdjacentHTML("afterend",'<p class="mut">للطباعة: من قائمة المتصفح اختر مشاركة ثم طباعة أو حفظ PDF.</p>')};
+
+/* backup */
+$("copyB").onclick=function(){var t=JSON.stringify(D);var done=function(){$("bmsg").innerHTML='<div class="ok">تم النسخ</div>'};
+try{navigator.clipboard.writeText(t).then(done,function(){$("restore").value=t;$("bmsg").innerHTML='<p class="mut">انسخ النص الظاهر في الخانة بالأعلى.</p>'})}catch(e){$("restore").value=t}};
+$("restB").onclick=function(){try{var o=JSON.parse($("restore").value);if(o&&o.s&&o.a&&o.f){D=o;save();$("bmsg").innerHTML='<div class="ok">تم الاسترجاع</div>';render()}else throw 0}catch(e){$("bmsg").innerHTML='<div class="err">النص غير صالح.</div>'}};
+
+function render(){
+var t=today();
+$("cnt").textContent="("+D.a.filter(function(x){return x.d===t}).length+" من "+D.s.length+")";
+$("todayList").innerHTML=dayHtml(t);
+if(!$("dayPick").value)$("dayPick").value=t;
+$("dayList").innerHTML=dayHtml($("dayPick").value);
+var q=$("srch").value.trim();
+var L=D.s.filter(function(s){return!q||s.name.indexOf(q)>-1||s.code===q});
+$("stuList").innerHTML=L.length?L.map(function(s){return '<div class="it"><div><b>'+esc(s.name)+'</b><div class="mut">'+esc(s.stage)+(s.grade?" - "+esc(s.grade):"")+" | كود "+s.code+(s.phone?" | "+esc(s.phone):"")+(s.par?" | ولي الأمر "+esc(s.par):"")+(s.note?"<br>"+esc(s.note):"")+'</div></div><div><button data-es="'+s.code+'">تعديل</button> <button class="del" data-rm="'+s.code+'">حذف</button></div></div>'}).join(""):'<p class="mut">لا يوجد طلاب. أضف أول طالب من النموذج بالأعلى.</p>';
+var cur=$("fStu").value;
+$("fStu").innerHTML=D.s.map(function(s){return '<option value="'+s.code+'">'+esc(s.name)+'</option>'}).join("");if(cur)$("fStu").value=cur;
+if(!$("fMon").value)$("fMon").value=t.slice(0,7);
+if(!$("fView").value)$("fView").value=t.slice(0,7);
+var vm=$("fView").value,F=D.f.filter(function(f){return f.m===vm}),sum=0,paid={};
+F.forEach(function(f){sum+=f.a;paid[f.c]=1});
+$("feeSum").innerHTML='<div class="ok">إجمالي الشهر: '+sum+" ("+F.length+" دفعة)</div>";
+$("feeList").innerHTML=F.map(function(f){var s=stu(f.c);return '<div class="it"><span>'+esc(s?s.name:f.c)+'</span><span>'+f.a+' <button class="del" data-df="'+D.f.indexOf(f)+'">حذف</button></span></div>'}).join("");
+var U=D.s.filter(function(s){return!paid[s.code]});
+$("unpaid").innerHTML=D.s.length?'<h2>لم يدفعوا ('+U.length+')</h2>'+(U.map(function(s){return '<div class="it"><span>'+esc(s.name)+'</span><span class="mut">'+esc(s.par||s.phone)+'</span></div>'}).join("")||'<p class="mut">الكل دفع.</p>'):"";
+$("cardGrid").innerHTML=D.s.length?D.s.map(function(s){return '<div class="cd"><b>'+esc(s.name)+'</b><br>'+bar(s.code)+'<br>'+s.code+' - '+esc(s.stage)+'</div>'}).join(""):'<p class="mut">أضف طلاباً أولاً لتظهر كروتهم.</p>'}
+render();
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script></body>
+</html>
