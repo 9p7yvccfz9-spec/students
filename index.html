@@ -48,7 +48,7 @@ video{width:100%;max-height:260px;background:#000;border-radius:12px}
 <video id="vid" playsinline muted class="hide"></video>
 <div class="row"><button class="pri" id="camBtn">تشغيل الكاميرا</button><button id="camOff" class="hide">إيقاف</button></div>
 <label>أو اكتب الكود / استخدم جهاز سكانر</label>
-<input id="codeIn" inputmode="numeric" placeholder="اضغط هنا ثم امسح الباركود">
+<div class="row"><div style="flex:3"><input id="codeIn" inputmode="numeric" placeholder="اضغط هنا ثم امسح الباركود"></div><div style="flex:1"><button class="pri" id="codeGo" style="width:100%;margin-top:3px">تسجيل</button></div></div>
 <div id="msg"></div><div id="scard"></div>
 </div>
 <h2>حضور اليوم <span class="mut" id="cnt"></span></h2>
@@ -80,7 +80,7 @@ video{width:100%;max-height:260px;background:#000;border-radius:12px}
 <h2>تسجيل مصروفات</h2>
 <video id="vid2" playsinline muted class="hide"></video>
 <div class="row"><button class="pri" id="camBtn2">مسح كارت الطالب</button><button id="camOff2" class="hide">إيقاف</button></div>
-<label>أو اكتب الكود</label><input id="fCode" inputmode="numeric" placeholder="كود الطالب ثم Enter">
+<label>أو اكتب الكود</label><div class="row"><div style="flex:3"><input id="fCode" inputmode="numeric" placeholder="كود الطالب ثم Enter"></div><div style="flex:1"><button class="pri" id="fGo" style="width:100%;margin-top:3px">اختيار</button></div></div>
 <div id="fmsg"></div>
 <label>الطالب</label><select id="fStu"></select>
 <div class="row"><div><label>الشهر</label><input type="month" id="fMon"></div><div><label>المبلغ</label><input id="fAmt" inputmode="decimal"></div></div>
@@ -92,7 +92,7 @@ video{width:100%;max-height:260px;background:#000;border-radius:12px}
 </section>
 
 <section class="sec cardsec hide" id="cards">
-<div class="box noprint"><p class="mut">كروت الباركود جاهزة للطباعة. من قائمة المتصفح اختر مشاركة أو طباعة ثم حفظ PDF.</p><button class="pri" id="printBtn">طباعة</button></div>
+<div class="box noprint"><p class="mut">اضغط الزرار لعمل ملف صور فيه كل الكروت (10 كروت في الصفحة) جاهز للحفظ أو الطباعة.</p><button class="pri" id="printBtn">تجهيز ملف الكروت</button><div id="cardFiles"></div></div>
 <div class="cards" id="cardGrid"></div>
 </section>
 
@@ -209,8 +209,22 @@ var f={c:c,m:m,a:a,d:today(),r:D.rn++};D.f.push(f);save();$("fAmt").value="";$("
 document.addEventListener("click",function(e){var i=e.target.dataset.rc;if(i!==undefined)showReceipt(D.f[+i])});
 $("fView").onchange=render;
 
-$("printBtn").onclick=function(){$("printBtn").insertAdjacentHTML("afterend",'<p class="mut">للطباعة: من قائمة المتصفح اختر مشاركة ثم طباعة أو حفظ PDF.</p>')};
 
+function symb(t){var v=[104],i,c=104;for(i=0;i<t.length;i++)v.push(t.charCodeAt(i)-32);for(i=1;i<v.length;i++)c+=v[i]*i;v.push(c%103,106);return v.map(function(x){return P[x]})}
+var cardF=[];
+$("printBtn").onclick=function(){if(!D.s.length){$("cardFiles").innerHTML='<p class="mut">أضف طلاباً أولاً.</p>';return}
+var pages=[],i,k=0,out=[];for(i=0;i<D.s.length;i+=10)pages.push(D.s.slice(i,i+10));
+$("cardFiles").innerHTML='<p class="mut">جاري التجهيز...</p>';cardF=[];
+pages.forEach(function(pg,pi){var c=document.createElement("canvas");c.width=2480;c.height=3508;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,2480,3508);
+pg.forEach(function(s,j){var x=120+(j%2)*1160,y=150+Math.floor(j/2)*660,w=1100,h=600;
+g.setLineDash([12,10]);g.strokeStyle="#888";g.lineWidth=3;g.strokeRect(x,y,w,h);
+g.fillStyle="#000";g.textAlign="center";g.direction="rtl";g.font="bold 56px Cairo,Tahoma,Arial,sans-serif";g.fillText(s.name,x+w/2,y+95,w-60);
+var sy=symb(s.code),tot=(sy.length-1)*11+13,mw=Math.floor((w-200)/tot),bx=x+(w-tot*mw)/2,by=y+140,m=0;
+sy.forEach(function(p){for(var q=0;q<p.length;q++){var wd=+p[q]*mw;if(q%2===0)g.fillRect(bx+m*mw,by,wd,260);m+=+p[q]}});
+g.font="48px Cairo,Tahoma,Arial,sans-serif";g.fillText(s.code+" - "+s.stage+(s.grade?" - "+s.grade:""),x+w/2,y+h-70,w-60)});
+c.toBlob(function(b){out[pi]=new File([b],"cards-"+(pi+1)+".png",{type:"image/png"});if(++k===pages.length){cardF=out;
+$("cardFiles").innerHTML='<button class="pri" id="shareC">حفظ أو طباعة الملف</button><p class="mut">لو الزرار ما اشتغلش: اضغط مطولاً على الصورة واختر حفظ.</p>'+out.map(function(f){return '<img src="'+URL.createObjectURL(f)+'" style="width:100%;border:1px solid var(--line);margin:6px 0">'}).join("");
+$("shareC").onclick=function(){if(navigator.canShare&&navigator.canShare({files:cardF}))navigator.share({files:cardF}).catch(function(){});else $("shareC").insertAdjacentHTML("afterend",'<p class="mut">الجهاز لا يدعم المشاركة. اضغط مطولاً على الصورة واختر حفظ.</p>')}}},"image/png")})};
 /* backup */
 $("copyB").onclick=function(){var t=JSON.stringify(D);var done=function(){D.lb=today();save();$("bmsg").innerHTML='<div class="ok">تم النسخ. الصقه في ملاحظات أو أرسله لنفسك.</div>';render()};
 try{navigator.clipboard.writeText(t).then(done,function(){$("restore").value=t;$("bmsg").innerHTML='<p class="mut">انسخ النص الظاهر في الخانة بالأعلى.</p>'})}catch(e){$("restore").value=t}};
@@ -263,6 +277,7 @@ else{var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=
 $("fileR").onchange=function(){var r=new FileReader(),x=this.files[0];if(!x)return;r.onload=function(){$("restore").value=r.result;$("restB").click()};r.readAsText(x)};
 document.addEventListener("click",function(e){if(e.target.dataset.go)show(e.target.dataset.go)});
 $("cMon").value=today().slice(0,7);$("cMon").onchange=render;$("cAll").onclick=function(){$("cMon").value="";render()};
+$("codeGo").onclick=function(){mark($("codeIn").value);$("codeIn").value=""};$("fGo").onclick=function(){pickFee($("fCode").value);$("fCode").value=""};
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 render();
 })();
